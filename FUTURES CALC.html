@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Futures Contract Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --primary: #111827;
+      --secondary: #2563eb; /* cool blue */
+      --input-border: #d1d5db;
+      --input-bg: #f9fafb;
+      --text-muted: #6b7280;
+      --shadow-light: rgba(0, 0, 0, 0.05);
+      --transition-time: 0.3s;
+      --card-bg: #f3f4f6;
+      --card-border: transparent;
+      --card-text: #111827;
+      --red-darker: #dc2626;
+      --gray-muted: #6b7280;
+      --switch-bg: #dbeafe;
+      --switch-thumb: #2563eb;
+      --switch-track: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 16.5px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 4rem 1rem 6rem;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: var(--bg);
+      border-radius: 0.75rem;
+      padding: 3rem 3rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      box-shadow: 0 8px 24px var(--shadow-light);
+      user-select: none;
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 3rem;
+      margin: 0 0 0.7rem;
+      letter-spacing: -0.025em;
+      color: var(--primary);
+      user-select: text;
+      text-align: center;
+    }
+
+    form {
+      display: grid;
+      gap: 1.8rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+      user-select: text;
+      font-size: 1rem;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1.5px solid var(--input-border);
+      border-radius: 0.5rem;
+      background-color: var(--input-bg);
+      color: var(--primary);
+      transition:
+        border-color var(--transition-time),
+        box-shadow var(--transition-time),
+        transform var(--transition-time);
+      outline-offset: 2px;
+      user-select: text;
+      text-align: center;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+      transform: scale(1.03);
+      outline: none;
+    }
+
+    form > div.amount-risked {
+      grid-column: 1 / -1;
+    }
+
+    /* Toggle switch container */
+    .switch-container {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      user-select: none;
+      justify-content: center;
+      padding-bottom: 0.5rem;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .switch-label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Switch styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--switch-track);
+      transition: 0.4s;
+      border-radius: 28px;
+      box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.1);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: var(--switch-thumb);
+      transition: 0.4s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    }
+
+    input:checked + .slider {
+      background-color: var(--secondary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    /* Large Output Boxes */
+    .output-box, .contract-size-box {
+      padding: 2rem 2.4rem;
+      border-radius: 0.75rem;
+      background-color: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      color: var(--card-text);
+      font-weight: 700;
+      text-align: center;
+      user-select: text;
+      box-shadow: 0 4px 12px var(--shadow-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .output-box {
+      font-size: 2.7rem;
+      min-height: 130px;
+    }
+
+    .contract-size-box {
+      font-size: 1.9rem;
+      min-height: 90px;
+    }
+
+    .output-label, .contract-label {
+      font-size: 1.15rem;
+      font-weight: 600;
+      user-select: none;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .contract-label {
+      color: var(--text-muted);
+    }
+
+    .ticker-message {
+      color: var(--red-darker);
+      font-weight: 700;
+      font-size: 1rem;
+      user-select: none;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 2.2rem 1.5rem 3.5rem;
+      }
+      form {
+        grid-template-columns: 1fr;
+      }
+      form > div.amount-risked,
+      .switch-container {
+        grid-column: auto;
+        justify-content: start;
+      }
+      .output-box {
+        font-size: 2.2rem;
+        padding: 1.6rem 1.8rem;
+        min-height: 110px;
+      }
+      .contract-size-box {
+        font-size: 1.6rem;
+        padding: 1.2rem 1.8rem;
+        min-height: 75px;
+      }
+      .output-label, .contract-label {
+        font-size: 1rem;
+      }
+      .ticker-message {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main" aria-label="Futures Contract Calculator">
+    <h1>Futures Contract Calculator</h1>
+
+    <form id="ticker-form" autocomplete="off" novalidate>
+      <div>
+        <label for="ticker-select">Ticker</label>
+        <select id="ticker-select" name="ticker" aria-label="Select ticker">
+          <option value="ES">ES</option>
+          <option value="NQ">NQ</option>
+          <option value="MES">MES</option>
+          <option value="MNQ">MNQ</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="ticks-input">Stop Loss (Ticks)</label>
+        <input id="ticks-input" name="ticks" type="number" min="0" step="1" value="1" required aria-label="Enter stop loss ticks" />
+      </div>
+
+      <div class="switch-container">
+        <label class="switch-label" for="risk-switch">Amount Risked USD</label>
+        <label class="switch">
+          <input type="checkbox" id="risk-switch" aria-label="Switch between USD and Percent risked" />
+          <span class="slider"></span>
+        </label>
+        <label class="switch-label" for="risk-switch">Amount Risked %</label>
+      </div>
+
+      <div class="amount-risked" id="risk-usd-container">
+        <label for="risk-input">Amount Risked (USD)</label>
+        <input id="risk-input" name="risk" type="number" min="0" step="0.01" value="1.00" required aria-label="Enter amount risked in USD" />
+      </div>
+
+      <div id="risk-percent-account-container" style="display: none; grid-column: 1 / -1; gap: 1.8rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        <div>
+          <label for="risk-percent">Amount Risked (%)</label>
+          <input id="risk-percent" name="risk-percent" type="number" min="0" max="100" step="0.01" value="1.00" aria-label="Enter amount risked as percent" />
+        </div>
+        <div>
+          <label for="account-balance">Account Balance (USD)</label>
+          <input id="account-balance" name="account-balance" type="number" min="0" step="1" value="10000" aria-label="Enter account balance in USD" />
+        </div>
+      </div>
+    </form>
+
+    <section class="contract-size-box" aria-live="polite" aria-atomic="true" aria-label="Contract Size Full">
+      <div class="contract-label">Contract Size (Full)</div>
+      <div id="contract-size-value">-</div>
+    </section>
+
+    <section class="output-box" tabindex="0" aria-live="polite" aria-atomic="true" aria-label="Calculated ticker and recommended contracts">
+      <div class="output-label">Ticker</div>
+      <div id="output-ticker">-</div>
+      <p id="ticker-message" class="ticker-message" role="alert" aria-live="assertive"></p>
+
+      <div class="output-label" style="margin-top: 1.5rem;">Recommended Contracts</div>
+      <div id="output-contracts">-</div>
+    </section>
+  </main>
+
+<script>
+  (() => {
+    'use strict';
+
+    const tickerValues = {
+      ES: 12.5,
+      NQ: 5,
+      MES: 1.25,
+      MNQ: 0.5
+    };
+
+    const correlated = {
+      ES: 'MES',
+      NQ: 'MNQ',
+      MES: 'MES',
+      MNQ: 'MNQ'
+    };
+
+    const tickerSelect = document.getElementById('ticker-select');
+    const ticksInput = document.getElementById('ticks-input');
+    const riskUSDInput = document.getElementById('risk-input');
+    const riskPercentInput = document.getElementById('risk-percent');
+    const accountBalanceInput = document.getElementById('account-balance');
+    const riskSwitch = document.getElementById('risk-switch');
+
+    const riskUSDContainer = document.getElementById('risk-usd-container');
+    const riskPercentAccountContainer = document.getElementById('risk-percent-account-container');
+
+    const outputTicker = document.getElementById('output-ticker');
+    const tickerMessage = document.getElementById('ticker-message');
+    const outputContracts = document.getElementById('output-contracts');
+    const contractSizeValue = document.getElementById('contract-size-value');
+
+    function formatNumber(num, decimals = 4) {
+      return num.toFixed(decimals);
+    }
+
+    function calculate() {
+      const originalTicker = tickerSelect.value;
+      let ticks = Number(ticksInput.value);
+
+      if (isNaN(ticks) || ticks < 0) {
+        ticks = 0;
+        ticksInput.value = '0';
+      }
+
+      let riskUSD;
+
+      if (!riskSwitch.checked) {
+        // USD mode: Use the USD input as amount risked
+        riskUSD = Number(riskUSDInput.value);
+        if (isNaN(riskUSD) || riskUSD < 0) {
+          riskUSD = 0;
+          riskUSDInput.value = '0';
+        }
+      } else {
+        // Percent mode: riskUSD = accountBalance * riskPercent / 100
+        const riskPercent = Number(riskPercentInput.value);
+        let accountBalance = Number(accountBalanceInput.value);
+        if (isNaN(riskPercent) || riskPercent < 0) {
+          riskPercentInput.value = '0';
+        }
+        if (isNaN(accountBalance) || accountBalance < 0) {
+          accountBalanceInput.value = '0';
+          accountBalance = 0;
+        }
+        riskUSD = accountBalance * (riskPercent / 100);
+      }
+
+      const originalTickerValue = tickerValues[originalTicker];
+      const originalTTP = ticks * originalTickerValue;
+
+      // Contract Size (Full) using original ticker value
+      let contractSizeFull = originalTTP > 0 ? riskUSD / originalTTP : 0;
+
+      // Effective ticker switch if contractSizeFull < 1 and original is ES or NQ
+      let effectiveTicker = originalTicker;
+      let effectiveTickerValue = originalTickerValue;
+      let effectiveTTP = originalTTP;
+
+      if ((originalTicker === 'ES' || originalTicker === 'NQ') && contractSizeFull < 1) {
+        effectiveTicker = correlated[originalTicker];
+        effectiveTickerValue = tickerValues[effectiveTicker];
+        effectiveTTP = ticks * effectiveTickerValue;
+        contractSizeFull = effectiveTTP > 0 ? riskUSD / effectiveTTP : 0;
+      }
+
+      // Recommended contracts (minimum 1)
+      let recommendedContracts = 0;
+      if (ticks > 0 && riskUSD > 0 && effectiveTTP > 0) {
+        recommendedContracts = Math.max(1, Math.floor(riskUSD / effectiveTTP));
+      }
+
+      // Update outputs
+      outputTicker.textContent = effectiveTicker;
+      tickerMessage.textContent = effectiveTicker !== originalTicker ? `Ticker has changed to ${effectiveTicker}` : '';
+      outputContracts.textContent = recommendedContracts > 0 ? recommendedContracts : '0';
+      contractSizeValue.textContent = contractSizeFull > 0 ? formatNumber(contractSizeFull) : '0';
+    }
+
+    function updateRiskInputVisibility() {
+      const inPercent = riskSwitch.checked;
+      riskUSDContainer.style.display = inPercent ? 'none' : 'block';
+      riskPercentAccountContainer.style.display = inPercent ? 'grid' : 'none';
+    }
+
+    tickerSelect.addEventListener('change', calculate);
+    ticksInput.addEventListener('input', calculate);
+    riskUSDInput.addEventListener('input', calculate);
+    riskPercentInput.addEventListener('input', calculate);
+    accountBalanceInput.addEventListener('input', calculate);
+    riskSwitch.addEventListener('change', () => {
+      updateRiskInputVisibility();
+      calculate();
+    });
+
+    // Initial setup
+    updateRiskInputVisibility();
+    calculate();
+  })();
+</script>
+</body>
+</html>
